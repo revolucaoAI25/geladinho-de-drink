@@ -4,7 +4,7 @@ import { ARQUIVOS, urlArquivo } from '@/config/entrega';
 import { marca } from '@/config/oferta';
 
 /**
- * Página de obrigado (configurada na Kiwify: produto principal → Configurações → Página de obrigado e upsell).
+ * Página de obrigado (configurada na Kiwify: produto principal → Configurações → Página de obrigado e upsell → https://SEU-SITE/drinks-liberados-9k3p). Endereço difícil de adivinhar de propósito; não linke em lugar nenhum.
  * Entrega o treinamento e os 4 bônus na hora, sem depender do e-mail.
  * A Kiwify não manda na URL quais order bumps foram comprados, então os extras seguem só pelo e-mail.
  */
