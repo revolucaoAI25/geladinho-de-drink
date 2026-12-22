@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
+import { BUMPS } from '@/config/entrega';
 
 const KEY = 'gd:pv';
 const AUTH = 'gd:admin';
@@ -129,6 +130,7 @@ function Item({ ok, t, d }: { ok: boolean; t: string; d: string }) {
 function Entrega({ status }: { status: Status }) {
   const [email, setEmail] = useState('');
   const [nome, setNome] = useState('');
+  const [bumps, setBumps] = useState<string[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; t: string; link?: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
   const site = status.site || (typeof window !== 'undefined' ? window.location.origin : '');
@@ -142,7 +144,7 @@ function Entrega({ status }: { status: Status }) {
     } catch {
       /* ignore */
     }
-    const r = await fetch('/api/admin/reenviar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ senha, email, nome, enviar }) });
+    const r = await fetch('/api/admin/reenviar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ senha, email, nome, enviar, bumps }) });
     const d = await r.json().catch(() => ({}));
     setEnviando(false);
     setMsg(d.ok ? { ok: true, t: enviar ? 'E-mail enviado.' : 'Link gerado (não enviado).', link: d.link } : { ok: false, t: d.erro || 'Não deu certo.', link: d.link });
@@ -170,6 +172,24 @@ function Entrega({ status }: { status: Status }) {
       <div className="mt-2 space-y-2">
         <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="e-mail da compradora" type="email" className="w-full rounded-xl border border-tinta/15 bg-white px-4 py-3 text-[16px] outline-none focus:border-limao" />
         <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="nome (opcional)" className="w-full rounded-xl border border-tinta/15 bg-white px-4 py-3 text-[16px] outline-none focus:border-limao" />
+        <div className="rounded-xl bg-coco p-3">
+          <p className="text-[13.5px] font-bold">Materiais extras que ela comprou (order bumps)</p>
+          <p className="text-[12.5px] text-tinta/60">Marque os que ela comprou: o link e o e-mail saem com o treinamento, os bônus e esses extras juntos.</p>
+          <div className="mt-2 space-y-1.5">
+            {BUMPS.map((b) => (
+              <label key={b.id} className="flex items-center gap-2.5 text-[14px]">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-[#4E8A2E]"
+                  checked={bumps.includes(b.id)}
+                  onChange={(e) => setBumps((v) => (e.target.checked ? [...v, b.id] : v.filter((x) => x !== b.id)))}
+                />
+                {b.nome}
+                {b.inclui ? <span className="text-tinta/50">(libera os 4)</span> : null}
+              </label>
+            ))}
+          </div>
+        </div>
         <div className="flex gap-2">
           <button type="button" disabled={enviando || !email} onClick={() => agir(true)} className="btn-verde !min-w-0 flex-1 disabled:opacity-50">
             {enviando ? 'Enviando…' : 'Enviar e-mail'}

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'crypto';
 import { criarToken, enviarAcesso, linkAcesso } from '@/lib/entrega';
+import { BUMPS } from '@/config/entrega';
 
 export const runtime = 'nodejs';
 
@@ -11,9 +12,9 @@ const senhaOk = (s: string) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 
-/** Painel: reenviar o acesso para um e-mail (ou só gerar o link, sem enviar). */
+/** Painel: reenviar o acesso para um e-mail (ou só gerar o link, sem enviar), com os order bumps marcados. */
 export async function POST(req: Request) {
-  const { senha, email, nome, enviar } = (await req.json().catch(() => ({}))) as { senha?: string; email?: string; nome?: string; enviar?: boolean };
+  const { senha, email, nome, enviar, bumps } = (await req.json().catch(() => ({}))) as { senha?: string; email?: string; nome?: string; enviar?: boolean; bumps?: string[] };
   if (!senhaOk(String(senha ?? ''))) {
     await new Promise((r) => setTimeout(r, 600));
     return Response.json({ ok: false, erro: 'Senha incorreta (ou ADMIN_PASSWORD não configurada).' }, { status: 401 });
@@ -21,9 +22,11 @@ export async function POST(req: Request) {
   const e = String(email ?? '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return Response.json({ ok: false, erro: 'E-mail inválido.' }, { status: 400 });
   try {
-    const link = linkAcesso(criarToken({ e, n: nome || '' }));
+    const b = Array.isArray(bumps) ? BUMPS.map((x) => x.id).filter((id) => bumps.includes(id)) : [];
+    const a = { e, n: nome || '', ...(b.length ? { b } : {}) };
+    const link = linkAcesso(criarToken(a));
     if (!enviar) return Response.json({ ok: true, link });
-    const r = await enviarAcesso({ e, n: nome || '' });
+    const r = await enviarAcesso(a);
     return Response.json({ ...r, link }, { status: r.ok ? 200 : 500 });
   } catch (err) {
     return Response.json({ ok: false, erro: String(err) }, { status: 500 });
