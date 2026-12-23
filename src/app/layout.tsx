@@ -47,17 +47,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             />
           </>
         ) : null}
+        {utmifyPixel ? (
+          <>
+            {/* Pixel no <head>, sem esperar o React: o PageView sai antes de quem fecha a página rápido. */}
+            <link rel="preconnect" href="https://cdn.utmify.com.br" />
+            <link rel="preconnect" href="https://tracking.utmify.com.br" />
+            <link rel="preconnect" href="https://connect.facebook.net" />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.pixelId="${utmifyPixel}";var a=document.createElement("script");a.async=true;a.src="https://cdn.utmify.com.br/scripts/pixel/pixel.js";document.head.appendChild(a);`,
+              }}
+            />
+          </>
+        ) : null}
       </head>
       <body className="min-h-dvh font-sans">
         {children}
         <Tracking />
         {utmify ? (
           <Script id="utmify-utms" src="https://cdn.utmify.com.br/scripts/utms/latest.js" strategy="afterInteractive" data-utmify-prevent-xcod-sck="" data-utmify-prevent-subids="" />
-        ) : null}
-        {utmifyPixel ? (
-          <Script id="utmify-pixel" strategy="afterInteractive">
-            {`window.pixelId="${utmifyPixel}";var a=document.createElement("script");a.setAttribute("async","");a.setAttribute("defer","");a.setAttribute("src","https://cdn.utmify.com.br/scripts/pixel/pixel.js");document.head.appendChild(a);`}
-          </Script>
         ) : null}
       </body>
     </html>
